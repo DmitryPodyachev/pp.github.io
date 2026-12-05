@@ -1,0 +1,10 @@
+# Cloudflare Pages project "pay-demo" (account goldberg). Secrets are set in the dashboard / `wrangler pages secret put`:
+#   LIQPAY_PUBLIC_KEY, LIQPAY_PRIVATE_KEY (sandbox_ keys), optional ADMIN_AUTH ("login:pass" for /api/orders),
+#   optional LIQPAY_SIGN=sha3, LIQPAY_VERSION, ALLOW_LIVE=1 (accept real, non-sandbox keys).
+name = "pay-demo"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "PAY_KV"
+id = "7fb6891dc08148028175da9b61b85aac"

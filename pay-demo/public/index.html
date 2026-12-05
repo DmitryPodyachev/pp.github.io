@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay demo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5d6676; --accent:#2a6df4; --border:#dfe3ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --text:#e7eaf0; --muted:#9aa3b2; --accent:#5b8ff9; --border:#2c323c; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px; }
+  .note { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:20px 0; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .price { font-size:24px; font-weight:600; margin:8px 0 16px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:15px; cursor:pointer; width:100%; }
+  code { font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pay demo — LiqPay sandbox</h1>
+  <div class="note">
+    Навчальний стенд: оплата в тестовому режимі LiqPay, гроші не списуються.<br>
+    Тестова картка: <code>4242 4242 4242 4242</code>, будь-який CVV і дата в майбутньому (напр. 12/30).
+    Відмова: <code>4000 0000 0000 0002</code>.
+  </div>
+  <div class="grid">
+    <form class="card" method="POST" action="/api/checkout">
+      <h3>Кава</h3><div class="price">1.00 ₴</div>
+      <input type="hidden" name="item" value="coffee"><button>Оплатити</button>
+    </form>
+    <form class="card" method="POST" action="/api/checkout">
+      <h3>Книга</h3><div class="price">25.50 ₴</div>
+      <input type="hidden" name="item" value="book"><button>Оплатити</button>
+    </form>
+  </div>
+  <div class="note">
+    Як це працює: <code>/api/checkout</code> створює замовлення в KV і підписує запит →
+    сторінка LiqPay → LiqPay шле <code>/api/callback</code> (перевірка підпису, суми, валюти) →
+    повернення на <code>/result.html</code>, яка опитує <code>/api/order</code>.
+  </div>
+</main>
+</body>
+</html>

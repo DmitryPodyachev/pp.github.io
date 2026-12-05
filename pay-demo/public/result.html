@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay demo result</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5d6676; --ok:#1a8a4a; --bad:#c0392b; --border:#dfe3ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --text:#e7eaf0; --muted:#9aa3b2; --ok:#4cc27e; --bad:#ef6b5b; --border:#2c323c; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .status { font-size:22px; font-weight:600; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+  td, th { text-align:left; padding:4px 6px; border-bottom:1px solid var(--border); }
+  .wrap { overflow-x:auto; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Результат оплати</h1>
+  <div class="card">
+    <div id="status" class="status">Перевіряємо…</div>
+    <div id="info" style="color:var(--muted)"></div>
+    <div class="wrap"><table id="hist"></table></div>
+  </div>
+  <p><a href="/">← До товарів</a></p>
+</main>
+<script>
+const id = new URLSearchParams(location.search).get('order');
+const FINAL = ['success','sandbox','failure','error','reversed','mismatch'];
+const LABEL = { created:'Очікуємо оплату…', success:'Оплачено ✅', sandbox:'Оплачено (тест) ✅', failure:'Відмова ❌', error:'Помилка ❌', reversed:'Повернено ↩️', mismatch:'Сума не збігається ⚠️' };
+const t = (s) => document.createTextNode(s);
+let tries = 0;
+async function poll() {
+  const st = document.getElementById('status');
+  if (!id) { st.textContent = 'Немає номера замовлення'; return; }
+  const r = await fetch('/api/order?id=' + encodeURIComponent(id));
+  const o = await r.json();
+  if (!r.ok) { st.textContent = o.error || 'Помилка'; return; }
+  st.textContent = LABEL[o.status] || o.status;
+  st.className = 'status ' + (['success','sandbox'].includes(o.status) ? 'ok' : FINAL.includes(o.status) ? 'bad' : '');
+  document.getElementById('info').textContent = `${o.name} · ${o.amount} ${o.currency} · ${o.id}`;
+  const tb = document.getElementById('hist');
+  tb.replaceChildren();
+  if (o.history.length) {
+    const head = tb.insertRow(); ['Час','Джерело','Статус','Код'].forEach(h => { const th = document.createElement('th'); th.append(t(h)); head.append(th); });
+    o.history.forEach(h => { const row = tb.insertRow(); [h.ts.replace('T',' ').slice(0,19), h.source, h.status, h.err_code || ''].forEach(v => row.insertCell().append(t(v || ''))); });
+  }
+  if (!FINAL.includes(o.status) && ++tries < 40) setTimeout(poll, 3000);
+}
+poll();
+</script>
+</body>
+</html>

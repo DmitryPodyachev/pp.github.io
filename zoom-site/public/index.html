@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termin & Videocall</title>
+<meta name="description" content="Termin buchen oder direkt per Videocall sprechen – Odoo-Beratung.">
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1c2230; --muted:#5b6475; --accent:#2563eb; --accent2:#0f9d58; --border:#dde2ea; --chip:#eef2f8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --text:#e6e9ef; --muted:#9aa4b5; --accent:#5b8ff9; --accent2:#34c77b; --border:#2a313d; --chip:#232a36; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { max-width:1100px; margin:0 auto; padding:20px 16px 0; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:18px; }
+  .langs button { background:none; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:3px 8px; margin-left:4px; cursor:pointer; font-size:13px; }
+  .langs button.on { color:var(--text); border-color:var(--accent); }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:28px; margin:12px 0 6px; }
+  .lead { color:var(--muted); margin:0 0 20px; }
+  .grid { display:grid; grid-template-columns:2fr 1fr; gap:16px; align-items:start; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .card h2 { margin:0 0 4px; font-size:20px; }
+  .card p { color:var(--muted); margin:0 0 14px; }
+  .chips { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .chips button { background:var(--chip); border:1px solid var(--border); color:var(--text); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .chips button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  #cal { min-height:560px; width:100%; overflow:auto; border-radius:10px; }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; border:0; border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; cursor:pointer; }
+  .btn.call { background:var(--accent2); color:#fff; }
+  .btn.alt { background:var(--chip); color:var(--text); border:1px solid var(--border); margin-top:8px; }
+  .row { display:flex; gap:8px; margin-top:14px; }
+  .row input { flex:1; min-width:0; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:16px; text-transform:lowercase; }
+  .row button { width:auto; margin:0; }
+  .small { font-size:13px; color:var(--muted); margin-top:14px; }
+  footer { max-width:1100px; margin:0 auto; padding:8px 16px 32px; color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Dmytro Podiatschev · Odoo</div>
+  <div class="langs" id="langs"></div>
+</header>
+<main>
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="grid">
+    <section class="card">
+      <h2 data-t="bookH"></h2>
+      <p data-t="bookP"></p>
+      <div class="chips">
+        <button data-ev="30min" class="on" data-t="m30"></button>
+        <button data-ev="15min" data-t="m15"></button>
+      </div>
+      <div id="cal"></div>
+      <a class="btn alt" id="calLink" href="https://cal.com/dmytro-podiatschev-xvsnlm" target="_blank" rel="noopener" data-t="calOpen"></a>
+    </section>
+    <section class="card">
+      <h2 data-t="callH"></h2>
+      <p data-t="callP"></p>
+      <a class="btn call" id="start" href="#" target="_blank" rel="noopener" data-t="start"></a>
+      <div class="row">
+        <input id="code" maxlength="12" autocomplete="off" spellcheck="false">
+        <button class="btn alt" id="join" data-t="join"></button>
+      </div>
+      <p class="small" data-t="callNote"></p>
+    </section>
+  </div>
+</main>
+<footer><a href="https://2027.pp.ua/" data-t="site"></a></footer>
+<script>
+const CAL_USER = "dmytro-podiatschev-xvsnlm";
+const CALL_APP = "https://dmitrypodyachev.github.io/mobile_v8/";
+const T = {
+  de: { h1:"Termin buchen oder direkt sprechen", lead:"Odoo-Beratung: Architektur, Entwicklung, Integration, Migration, Performance.",
+        bookH:"📅 Termin buchen", bookP:"Freien Slot wählen – Sie bekommen eine Bestätigung mit Link per E-Mail.", m30:"30 Minuten", m15:"15 Minuten",
+        calOpen:"Kalender in neuem Tab öffnen", callH:"🎥 Videocall jetzt", callP:"Direkt im Browser, ohne Installation und ohne Konto. Link an den Gesprächspartner schicken.",
+        start:"Videocall starten", join:"Beitreten", ph:"Raum-Code", callNote:"Kamera und Mikrofon sind optional. Die Verbindung läuft direkt zwischen den Teilnehmern (WebRTC).", site:"← 2027.pp.ua" },
+  en: { h1:"Book a meeting or talk right now", lead:"Odoo consulting: architecture, development, integration, migration, performance.",
+        bookH:"📅 Book a meeting", bookP:"Pick a free slot – you get a confirmation with the link by e-mail.", m30:"30 minutes", m15:"15 minutes",
+        calOpen:"Open the calendar in a new tab", callH:"🎥 Video call now", callP:"Right in the browser, no install, no account. Send the link to the other person.",
+        start:"Start video call", join:"Join", ph:"room code", callNote:"Camera and microphone are optional. The connection goes directly between participants (WebRTC).", site:"← 2027.pp.ua" },
+  ru: { h1:"Назначить встречу или созвониться сразу", lead:"Консультации по Odoo: архитектура, разработка, интеграции, миграция, производительность.",
+        bookH:"📅 Назначить встречу", bookP:"Выберите свободное время – подтверждение со ссылкой придёт на e-mail.", m30:"30 минут", m15:"15 минут",
+        calOpen:"Открыть календарь в новой вкладке", callH:"🎥 Видеозвонок сейчас", callP:"Прямо в браузере, без установки и регистрации. Отправьте ссылку собеседнику.",
+        start:"Начать видеозвонок", join:"Войти", ph:"код комнаты", callNote:"Камера и микрофон не обязательны. Соединение идёт напрямую между участниками (WebRTC).", site:"← 2027.pp.ua" },
+  uk: { h1:"Призначити зустріч або зателефонувати одразу", lead:"Консультації з Odoo: архітектура, розробка, інтеграції, міграція, продуктивність.",
+        bookH:"📅 Призначити зустріч", bookP:"Оберіть вільний час – підтвердження з посиланням прийде на e-mail.", m30:"30 хвилин", m15:"15 хвилин",
+        calOpen:"Відкрити календар у новій вкладці", callH:"🎥 Відеодзвінок зараз", callP:"Просто в браузері, без встановлення й реєстрації. Надішліть посилання співрозмовнику.",
+        start:"Почати відеодзвінок", join:"Увійти", ph:"код кімнати", callNote:"Камера й мікрофон не обов'язкові. З'єднання йде напряму між учасниками (WebRTC).", site:"← 2027.pp.ua" },
+};
+const LANGS = ["de", "en", "ru", "uk"];
+function pickLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (LANGS.includes(q)) return q;
+  try { const s = localStorage.getItem("zoom_lang"); if (LANGS.includes(s)) return s; } catch (e) {}
+  const n = (navigator.language || "de").slice(0, 2);
+  return LANGS.includes(n) ? n : (n === "be" || n === "kk" ? "ru" : "de");
+}
+let lang = pickLang();
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[lang][el.dataset.t]; });
+  document.getElementById("code").placeholder = T[lang].ph;
+  const box = document.getElementById("langs"); box.replaceChildren();
+  LANGS.forEach(l => { const b = document.createElement("button"); b.textContent = l.toUpperCase(); b.className = l === lang ? "on" : "";
+    b.onclick = () => { lang = l; try { localStorage.setItem("zoom_lang", l); } catch (e) {} render(); }; box.append(b); });
+}
+render();
+
+// Call: a new room code, or join an existing one (same app as vc.goldberg.pp.ua)
+function newCode() { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(x => s += a[x % a.length]); return s; }
+const start = document.getElementById("start");
+start.addEventListener("click", () => { start.href = CALL_APP + "?room=" + newCode(); });
+function join() { const c = document.getElementById("code").value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (c) window.open(CALL_APP + "?room=" + encodeURIComponent(c), "_blank", "noopener"); }
+document.getElementById("join").onclick = join;
+document.getElementById("code").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+const pre = new URLSearchParams(location.search).get("room"); if (pre) document.getElementById("code").value = pre;
+
+// Cal.com inline embed (official loader)
+(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+Cal("init", { origin: "https://cal.com" });
+function showCal(ev) {
+  document.getElementById("cal").replaceChildren();
+  document.getElementById("calLink").href = "https://cal.com/" + CAL_USER + "/" + ev;
+  Cal("inline", { elementOrSelector: "#cal", calLink: CAL_USER + "/" + ev, config: { layout: "month_view", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" } });
+}
+document.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-ev]").forEach(x => x.classList.toggle("on", x === b)); showCal(b.dataset.ev); });
+showCal("30min");
+</script>
+</body>
+</html>
