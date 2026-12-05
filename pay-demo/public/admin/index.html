@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay demo admin</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5d6676; --ok:#1a8a4a; --bad:#c0392b; --warn:#b7791f; --accent:#2a6df4; --border:#dfe3ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --text:#e7eaf0; --muted:#9aa3b2; --ok:#4cc27e; --bad:#ef6b5b; --warn:#e0b04f; --accent:#5b8ff9; --border:#2c323c; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .s-success, .s-sandbox { color:var(--ok); font-weight:600; } .s-reversed { color:var(--warn); font-weight:600; }
+  .s-failure, .s-error, .s-mismatch { color:var(--bad); font-weight:600; } .s-created { color:var(--muted); }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:4px 10px; cursor:pointer; font-size:13px; }
+  button.ghost { background:none; color:var(--accent); border:1px solid var(--border); }
+  #msg { margin:12px 0; min-height:1.5em; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Замовлення</h1><div><button class="ghost" id="reload">Оновити</button> <a href="/">Магазин</a></div></div>
+  <div id="msg"></div>
+  <div class="card wrap"><table id="t"></table></div>
+  <p style="color:var(--muted);font-size:13px">Повернення: повна сума або частина (сума питається). LiqPay підтверджує callback-ом зі статусом reversed. У sandbox гроші не рухаються.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const cell = (row, v, cls) => { const c = row.insertCell(); c.textContent = v == null ? '' : String(v); if (cls) c.className = cls; return c; };
+function msg(text, bad) { $('msg').textContent = text; $('msg').style.color = bad ? 'var(--bad)' : 'var(--ok)'; }
+async function load() {
+  const r = await fetch('/api/orders', { cache: 'no-store' });
+  if (!r.ok) { msg('Помилка ' + r.status, true); return; }
+  const rows = await r.json();
+  const t = $('t'); t.replaceChildren();
+  const h = t.insertRow(); ['Створено (UTC)', 'Замовлення', 'Товар', 'Сума', 'Повернено', 'Статус', 'payment_id', ''].forEach(x => { const th = document.createElement('th'); th.textContent = x; h.append(th); });
+  rows.forEach(o => {
+    const row = t.insertRow();
+    cell(row, (o.created || '').replace('T', ' ').slice(0, 19));
+    const a = document.createElement('a'); a.href = '/result?order=' + encodeURIComponent(o.id); a.textContent = o.id; row.insertCell().append(a);
+    cell(row, o.item); cell(row, o.amount); cell(row, o.refunded || ''); cell(row, o.status, 's-' + o.status); cell(row, o.payment_id);
+    const c = row.insertCell();
+    const st = document.createElement('a'); st.href = '/api/lpstatus?id=' + encodeURIComponent(o.id); st.target = '_blank'; st.textContent = 'LiqPay'; st.title = 'Статус у LiqPay (API status)';
+    c.append(st, ' ');
+    if (o.status === 'success' || o.status === 'sandbox') {
+      const b = document.createElement('button'); b.textContent = 'Повернення';
+      b.onclick = () => doRefund(o, b); c.append(b);
+    }
+  });
+  if (!rows.length) cell(t.insertRow(), 'Замовлень немає');
+}
+async function doRefund(o, b) {
+  const left = Math.round((o.amount - (o.refunded || 0)) * 100) / 100;
+  const v = prompt(`Сума повернення для ${o.id} (максимум ${left} UAH):`, String(left));
+  if (v === null) return;
+  b.disabled = true; msg('Надсилаємо запит у LiqPay…');
+  const r = await fetch('/api/refund', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: o.id, amount: v.replace(',', '.') }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.ok) msg(`Повернення ${v} UAH: LiqPay ${j.liqpay.result} / ${j.liqpay.status}. Статус замовлення: ${j.order.status}`);
+  else msg('Помилка: ' + (j.error || (j.liqpay && (j.liqpay.err_description || j.liqpay.err_code)) || r.status), true);
+  load();
+}
+$('reload').onclick = load;
+load();
+</script>
+</body>
+</html>

@@ -65,12 +65,46 @@ export function config(env) {
   return { pub, priv, sandbox, algo: env.LIQPAY_SIGN === 'sha3' ? 'sha3' : 'sha1', version: Number(env.LIQPAY_VERSION || 3) };
 }
 
-// Server-to-server status request (used when the callback has not arrived yet).
-export async function fetchStatus(cfg, orderId) {
-  const data = encodeData({ action: 'status', version: cfg.version, public_key: cfg.pub, order_id: orderId });
-  const body = new URLSearchParams({ data, signature: await sign(cfg.priv, data, cfg.algo) });
-  const r = await fetch(API_URL, { method: 'POST', body });
-  return r.json();
+// Server-to-server request to LiqPay (/api/request): status, refund, ...
+export async function apiRequest(cfg, params) {
+  const data = encodeData({ version: cfg.version, public_key: cfg.pub, ...params });
+  const body = new URLSearchParams({ data, signature: await sign(cfg.priv, data, cfg.algo) }).toString();
+  const r = await fetch(API_URL, { method: 'POST', body, redirect: 'manual', headers: {
+    'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'pay-demo/1.0', accept: '*/*',
+    // Cloudflare adds X-Forwarded-For with its IPv6 egress address; LiqPay answers "Bad request" (err_request)
+    // when the first X-Forwarded-For entry is IPv6. An IPv4 first entry makes it parse the request normally.
+    'x-forwarded-for': '127.0.0.1',
+  } });
+  if (r.status >= 300 && r.status < 400) return { result: 'error', status: 'error', err_code: 'redirect_' + r.status, err_description: r.headers.get('location') || '' };
+  const text = await r.text();
+  try { return JSON.parse(text); } catch (e) { return { result: 'error', status: 'error', err_code: 'http_' + r.status, err_description: text.slice(0, 200) }; }
+}
+
+// Status request (used when the callback has not arrived yet).
+export function fetchStatus(cfg, orderId) {
+  return apiRequest(cfg, { action: 'status', order_id: orderId });
+}
+
+// Refund (full or partial). LiqPay answers {result: ok|error, status: reversed|..., err_code, err_description}.
+export function refund(cfg, orderId, amount) {
+  return apiRequest(cfg, { action: 'refund', order_id: orderId, amount });
+}
+
+// Basic Auth against ADMIN_AUTH ("login:pass"). Returns null if allowed, otherwise a Response.
+export function adminGuard(request, env) {
+  if (!env.ADMIN_AUTH) return new Response('Not found', { status: 404 });
+  const h = request.headers.get('authorization') || '';
+  let given = '';
+  try { given = h.startsWith('Basic ') ? atob(h.slice(6)) : ''; } catch (e) { given = ''; }
+  if (!same(given, env.ADMIN_AUTH)) {
+    return new Response('Auth required', { status: 401, headers: { 'www-authenticate': 'Basic realm="pay-demo admin", charset="UTF-8"', 'cache-control': 'no-store' } });
+  }
+  // POST only from our own pages (Basic Auth is sent by the browser automatically: protect against CSRF).
+  if (request.method !== 'GET') {
+    const origin = request.headers.get('origin');
+    if (origin !== new URL(request.url).origin) return new Response('Bad origin', { status: 403 });
+  }
+  return null;
 }
 
 export const ORDER_TTL = 30 * 24 * 3600;
@@ -82,7 +116,7 @@ export async function getOrder(env, id) {
 export async function putOrder(env, order) {
   await env.PAY_KV.put('order:' + order.id, JSON.stringify(order), {
     expirationTtl: ORDER_TTL,
-    metadata: { status: order.status, amount: order.amount, item: order.item, created: order.created },
+    metadata: { status: order.status, amount: order.amount, item: order.item, created: order.created, payment_id: order.payment_id, refunded: order.refunded },
   });
 }
 
