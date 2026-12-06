@@ -11,6 +11,10 @@
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
   main { max-width:720px; margin:0 auto; padding:24px 16px; }
   .note { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--muted); font-size:14px; }
+  .don { background:var(--card); border:2px solid var(--accent); border-radius:12px; padding:20px; margin:20px 0; }
+  .don h2 { margin:0 0 4px; } .don p { margin:0 0 14px; color:var(--muted); }
+  .amounts { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:10px; }
+  .amounts button { font-size:18px; font-weight:600; padding:12px 8px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:20px 0; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
   .price { font-size:24px; font-weight:600; margin:8px 0 16px; }
@@ -26,6 +30,19 @@
     Тестова картка: <code>4242 4242 4242 4242</code>, будь-який CVV і дата в майбутньому (напр. 12/30).
     Відмова: <code>4000 0000 0000 0002</code>.
   </div>
+  <section class="don" id="donate">
+    <h2>💛 Донат</h2>
+    <p>Підтримати проєкт — оберіть суму в євро, оплата карткою через LiqPay.</p>
+    <form class="amounts" method="POST" action="/api/checkout">
+      <button name="item" value="don5">5 €</button>
+      <button name="item" value="don10">10 €</button>
+      <button name="item" value="don15">15 €</button>
+      <button name="item" value="don20">20 €</button>
+      <button name="item" value="don50">50 €</button>
+      <button name="item" value="don100">100 €</button>
+    </form>
+  </section>
+  <h2>Тестові товари</h2>
   <div class="grid">
     <form class="card" method="POST" action="/api/checkout">
       <h3>Кава</h3><div class="price">1.00 ₴</div>

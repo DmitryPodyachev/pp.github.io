@@ -44,7 +44,7 @@ async function load() {
     const row = t.insertRow();
     cell(row, (o.created || '').replace('T', ' ').slice(0, 19));
     const a = document.createElement('a'); a.href = '/result?order=' + encodeURIComponent(o.id); a.textContent = o.id; row.insertCell().append(a);
-    cell(row, o.item); cell(row, o.amount); cell(row, o.refunded || ''); cell(row, o.status, 's-' + o.status); cell(row, o.payment_id);
+    cell(row, o.item); cell(row, o.amount + ' ' + (o.currency || '')); cell(row, o.refunded || ''); cell(row, o.status, 's-' + o.status); cell(row, o.payment_id);
     const c = row.insertCell();
     const st = document.createElement('a'); st.href = '/api/lpstatus?id=' + encodeURIComponent(o.id); st.target = '_blank'; st.textContent = 'LiqPay'; st.title = 'Статус у LiqPay (API status)';
     c.append(st, ' ');
@@ -57,12 +57,12 @@ async function load() {
 }
 async function doRefund(o, b) {
   const left = Math.round((o.amount - (o.refunded || 0)) * 100) / 100;
-  const v = prompt(`Сума повернення для ${o.id} (максимум ${left} UAH):`, String(left));
+  const v = prompt(`Сума повернення для ${o.id} (максимум ${left} ${o.currency || 'UAH'}):`, String(left));
   if (v === null) return;
   b.disabled = true; msg('Надсилаємо запит у LiqPay…');
   const r = await fetch('/api/refund', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: o.id, amount: v.replace(',', '.') }) });
   const j = await r.json().catch(() => ({}));
-  if (r.ok && j.ok) msg(`Повернення ${v} UAH: LiqPay ${j.liqpay.result} / ${j.liqpay.status}. Статус замовлення: ${j.order.status}`);
+  if (r.ok && j.ok) msg(`Повернення ${v} ${o.currency || 'UAH'}: LiqPay ${j.liqpay.result} / ${j.liqpay.status}. Статус замовлення: ${j.order.status}`);
   else msg('Помилка: ' + (j.error || (j.liqpay && (j.liqpay.err_description || j.liqpay.err_code)) || r.status), true);
   load();
 }

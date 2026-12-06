@@ -11,6 +11,8 @@ export const CATALOG = {
   coffee: { name: 'Кава (тестовий товар)', amount: 1, currency: 'UAH' },
   book: { name: 'Книга (тестовий товар)', amount: 25.5, currency: 'UAH' },
 };
+// Донати в євро: don5 … don100
+for (const a of [5, 10, 15, 20, 50, 100]) CATALOG['don' + a] = { name: `Донат ${a} EUR`, amount: a, currency: 'EUR' };
 
 export const FINAL = new Set(['success', 'sandbox', 'failure', 'error', 'reversed']);
 export const PAID = new Set(['success', 'sandbox']);
@@ -116,7 +118,7 @@ export async function getOrder(env, id) {
 export async function putOrder(env, order) {
   await env.PAY_KV.put('order:' + order.id, JSON.stringify(order), {
     expirationTtl: ORDER_TTL,
-    metadata: { status: order.status, amount: order.amount, item: order.item, created: order.created, payment_id: order.payment_id, refunded: order.refunded },
+    metadata: { status: order.status, amount: order.amount, currency: order.currency, item: order.item, created: order.created, payment_id: order.payment_id, refunded: order.refunded },
   });
 }
 

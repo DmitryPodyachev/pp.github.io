@@ -12,6 +12,8 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
   header { max-width:1100px; margin:0 auto; padding:20px 16px 0; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .top { display:flex; align-items:center; gap:12px; }
+  .top .don { text-decoration:none; font-weight:600; border:1px solid var(--accent); border-radius:999px; padding:4px 12px; font-size:14px; }
   .brand { font-weight:700; font-size:18px; }
   .langs button { background:none; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:3px 8px; margin-left:4px; cursor:pointer; font-size:13px; }
   .langs button.on { color:var(--text); border-color:var(--accent); }
@@ -41,7 +43,7 @@
 <body>
 <header>
   <div class="brand">Dmytro Podiatschev · Odoo</div>
-  <div class="langs" id="langs"></div>
+  <nav class="top"><a class="don" href="https://pay.goldberg.pp.ua/#donate" data-t="donate"></a><span class="langs" id="langs"></span></nav>
 </header>
 <main>
   <h1 data-t="h1"></h1>
@@ -74,19 +76,19 @@
 const CAL_USER = "dmytro-podiatschev-xvsnlm";
 const CALL_APP = "https://dmitrypodyachev.github.io/mobile_v8/";
 const T = {
-  de: { h1:"Termin buchen oder direkt sprechen", lead:"Odoo-Beratung: Architektur, Entwicklung, Integration, Migration, Performance.",
+  de: { donate:"💛 Spenden", h1:"Termin buchen oder direkt sprechen", lead:"Odoo-Beratung: Architektur, Entwicklung, Integration, Migration, Performance.",
         bookH:"📅 Termin buchen", bookP:"Freien Slot wählen – Sie bekommen eine Bestätigung mit Link per E-Mail.", m30:"30 Minuten", m15:"15 Minuten",
         calOpen:"Kalender in neuem Tab öffnen", callH:"🎥 Videocall jetzt", callP:"Direkt im Browser, ohne Installation und ohne Konto. Link an den Gesprächspartner schicken.",
         start:"Videocall starten", join:"Beitreten", ph:"Raum-Code", callNote:"Kamera und Mikrofon sind optional. Die Verbindung läuft direkt zwischen den Teilnehmern (WebRTC).", site:"← 2027.pp.ua" },
-  en: { h1:"Book a meeting or talk right now", lead:"Odoo consulting: architecture, development, integration, migration, performance.",
+  en: { donate:"💛 Donate", h1:"Book a meeting or talk right now", lead:"Odoo consulting: architecture, development, integration, migration, performance.",
         bookH:"📅 Book a meeting", bookP:"Pick a free slot – you get a confirmation with the link by e-mail.", m30:"30 minutes", m15:"15 minutes",
         calOpen:"Open the calendar in a new tab", callH:"🎥 Video call now", callP:"Right in the browser, no install, no account. Send the link to the other person.",
         start:"Start video call", join:"Join", ph:"room code", callNote:"Camera and microphone are optional. The connection goes directly between participants (WebRTC).", site:"← 2027.pp.ua" },
-  ru: { h1:"Назначить встречу или созвониться сразу", lead:"Консультации по Odoo: архитектура, разработка, интеграции, миграция, производительность.",
+  ru: { donate:"💛 Донат", h1:"Назначить встречу или созвониться сразу", lead:"Консультации по Odoo: архитектура, разработка, интеграции, миграция, производительность.",
         bookH:"📅 Назначить встречу", bookP:"Выберите свободное время – подтверждение со ссылкой придёт на e-mail.", m30:"30 минут", m15:"15 минут",
         calOpen:"Открыть календарь в новой вкладке", callH:"🎥 Видеозвонок сейчас", callP:"Прямо в браузере, без установки и регистрации. Отправьте ссылку собеседнику.",
         start:"Начать видеозвонок", join:"Войти", ph:"код комнаты", callNote:"Камера и микрофон не обязательны. Соединение идёт напрямую между участниками (WebRTC).", site:"← 2027.pp.ua" },
-  uk: { h1:"Призначити зустріч або зателефонувати одразу", lead:"Консультації з Odoo: архітектура, розробка, інтеграції, міграція, продуктивність.",
+  uk: { donate:"💛 Донат", h1:"Призначити зустріч або зателефонувати одразу", lead:"Консультації з Odoo: архітектура, розробка, інтеграції, міграція, продуктивність.",
         bookH:"📅 Призначити зустріч", bookP:"Оберіть вільний час – підтвердження з посиланням прийде на e-mail.", m30:"30 хвилин", m15:"15 хвилин",
         calOpen:"Відкрити календар у новій вкладці", callH:"🎥 Відеодзвінок зараз", callP:"Просто в браузері, без встановлення й реєстрації. Надішліть посилання співрозмовнику.",
         start:"Почати відеодзвінок", join:"Увійти", ph:"код кімнати", callNote:"Камера й мікрофон не обов'язкові. З'єднання йде напряму між учасниками (WebRTC).", site:"← 2027.pp.ua" },
